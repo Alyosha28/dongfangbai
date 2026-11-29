@@ -56,3 +56,57 @@ items:
     links:
       - label: "PDF"
         url: "/papers/evo-harness.pdf"
+
+  - id: "gei-financial-innovation"
+    title: "Dimension Inequalities, Liquidity Reversal, and Semialgebraic Boundaries for Pareto-Worsening Financial Innovation"
+    authors:
+      - "Alba"
+    authorNote: "First Author"
+    venue: "Working Paper"
+    year: 2026
+    status: "Working Paper"
+    statusZh: "工作论文"
+    featured: true
+    tags:
+      - "Incomplete Markets (GEI)"
+      - "Financial Innovation"
+      - "Hurwitz–Radon Numbers"
+      - "Lean 4 Formalization"
+    summary: "Establishes necessary and sufficient dimension inequalities for generic strictly Pareto-worsening initial numeraire financial innovations in three-period single-good incomplete markets, separating Hurwitz–Radon single-asset thresholds, stagewise Radner liquidity reversal, and simultaneous multi-asset linear bounds, accompanied by 46 Lean 4 kernel-verified theorems and 80-digit Krawczyk certificates."
+    summaryZh: "建立三期单商品不完全市场（GEI）中初始计价物金融创新导致严格帕累托恶化的充要维度不等式，刻画单资产发行的 Hurwitz–Radon 临界维度、Radner 再交易引发的流动性反转以及多资产同时发行的线性边界，并配套 46 条 Lean 4 内核形式化定理与 80 位精度 Krawczyk 区间证书。"
+    abstract: "In two-period single-good incomplete markets, revealed preference precludes strictly Pareto-worsening financial innovation. In three-period single-good event trees, however, initial innovation perturbs continuation asset prices, generating intertemporal pecuniary externalities. We establish necessary and sufficient dimension inequalities for generic strictly Pareto-worsening simultaneous initial numeraire innovations across one-period assets, committed buy-and-hold contracts, and Radner re-traded securities under general smooth and time-separable preferences. For single-asset issuance, Clifford orthogonal embeddings and strong-concavity bounds govern global open-set immunity versus generic worsening through Hurwitz–Radon numbers, separating real division-algebra dimensions from lower-threshold dimensions, whereas Radner re-trading induces stagewise Grassmannian liquidity reversal under intermediate incompleteness. Pre-existing long-lived securities satisfy post-spanning impossibility and a net-trade equivalence, while simultaneous multi-asset issuance collapses all Hurwitz–Radon oscillations into a single linear bound, unifying single-good intertemporal welfare reversals with multi-good innovation theory."
+    bibtex: |
+      @unpublished{alba2026geidimension,
+        author = {Alba},
+        title  = {Dimension Inequalities, Liquidity Reversal, and Semialgebraic Boundaries for Pareto-Worsening Financial Innovation},
+        year   = {2026},
+        note   = {Working paper}
+      }
+    links: []
+
+  - id: "gei-cobb-douglas-uniqueness"
+    title: "Global Uniqueness and Critical Multiplicity Thresholds in Multi-Commodity Cobb–Douglas Incomplete Markets"
+    authors:
+      - "Alba"
+    authorNote: "First Author"
+    venue: "Working Paper"
+    year: 2026
+    status: "Working Paper"
+    statusZh: "工作论文"
+    featured: true
+    tags:
+      - "Incomplete Markets (GEI)"
+      - "Equilibrium Uniqueness"
+      - "Cobb–Douglas & CRRA"
+      - "Lean 4 Formalization"
+    summary: "Characterizes global equilibrium uniqueness and minimal multiplicity thresholds in two-period multi-commodity Cobb–Douglas and CRRA incomplete markets via a two-agent spot isomorphism, block-Schur M-matrix and simplicial Z-matrix factorizations, an affine CRRA Jacobian boundary at γ = 1, and rank-one spot-feedback decompositions, accompanied by 38 Lean 4 kernel-verified theorems and 80-digit Krawczyk certificates."
+    summaryZh: "刻画两期多商品 Cobb–Douglas 与 CRRA 不完全市场中的全局均衡唯一性与最小多重均衡临界阈值：通过两消费者现货同构、分块 Schur M-矩阵与单纯形 Z-矩阵分解、γ = 1 处的仿射 CRRA 雅可比边界以及秩一现货反馈分解给出精确界线，并配套 38 条 Lean 4 内核形式化定理与 80 位精度 Krawczyk 证书。"
+    abstract: "We characterize global equilibrium existence, uniqueness, and preference-curvature boundaries in two-period pure-exchange incomplete-market economies spanning positive-span numeraire securities and semi-positive physical commodity baskets. First, a multi-commodity spot isomorphism reduces every two-consumer numeraire economy to a single-good equivalent, establishing global uniqueness for single-asset benchmarks and two-asset numeraire markets even where gross substitutability fails. Second, under degree-one incompleteness with three or more consumers, a block-Schur M-matrix factorization secures global uniqueness for single-asset economies with one initial good, whereas adding a second initial good generates multiple interior equilibria; simplicial extreme-ray coordinates resolve two-asset boundaries via strict Z-matrix structure and positive index on the equal-ray-price locus. Third, under constant relative risk aversion, an affine Jacobian identity proves global uniqueness up to logarithmic curvature and immediate multiplicity above unity. Finally, a rank-one spot-feedback decomposition isolates how non-collinear commodity baskets and heterogeneous spot tastes overturn uniqueness outside rank-drop loci."
+    bibtex: |
+      @unpublished{alba2026geicobbdouglas,
+        author = {Alba},
+        title  = {Global Uniqueness and Critical Multiplicity Thresholds in Multi-Commodity Cobb--Douglas Incomplete Markets},
+        year   = {2026},
+        note   = {Working paper}
+      }
+    links: []

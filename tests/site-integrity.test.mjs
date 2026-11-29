@@ -160,6 +160,10 @@ test('deep-link anchors, expand-all control, TOC scrollspy nav, and epigraph col
   const papersHtml = await readFile(join(ROOT, 'dist/papers/index.html'), 'utf8');
   assert.match(papersHtml, /id="continual-execution-feedback"/);
   assert.match(papersHtml, /id="evo-harness"/);
+  assert.match(papersHtml, /id="gei-financial-innovation"/);
+  assert.match(papersHtml, /id="gei-cobb-douglas-uniqueness"/);
+  assert.match(papersHtml, /Hurwitz–Radon numbers/);
+  assert.match(papersHtml, /block-Schur M-matrix factorization/);
   assert.match(papersHtml, /href="\/papers\/continual-execution-feedback\.pdf"/);
   assert.match(papersHtml, /href="\/papers\/evo-harness\.pdf"/);
   assert.match(papersHtml, /commandfor="papers-list"/);
