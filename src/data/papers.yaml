@@ -24,6 +24,20 @@ items:
         year   = {2026},
         note   = {Working paper}
       }
+    plate:
+      code: "FIG. I"
+      title: "Fixed-Budget Discovery Contrast"
+      titleZh: "固定预算因子发现对照"
+      metrics:
+        - value: "613.6k"
+          label: "AST executions (340 fields)"
+          labelZh: "次 AST 执行（340 字段）"
+        - value: "+133.69"
+          label: "Qualified rank reps vs. rehearsal"
+          labelZh: "去重有效排序因子增量"
+        - value: "13 / 13"
+          label: "Paired seeds positive (p = 1.22e‑4)"
+          labelZh: "配对种子全胜（p = 1.22e‑4）"
     links:
       - label: "PDF"
         url: "/papers/continual-execution-feedback.pdf"
@@ -53,6 +67,20 @@ items:
         year   = {2026},
         note   = {Under review}
       }
+    plate:
+      code: "FIG. II"
+      title: "Eight-Arm Attribution Benchmark"
+      titleZh: "八臂归因阶梯基准"
+      metrics:
+        - value: "+70%"
+          label: "Held-out M_dedup lift (p_Holm = 0.0002)"
+          labelZh: "样本外 M_dedup 提升（p_Holm = 0.0002）"
+        - value: "192"
+          label: "Paired runs (24 domains × 4 LLMs)"
+          labelZh: "次配对实验（24 因子域 × 4 模型）"
+        - value: "51.6 bps"
+          label: "Monthly break-even cost tolerance"
+          labelZh: "月度盈亏平衡交易成本容忍度"
     links:
       - label: "PDF"
         url: "/papers/evo-harness.pdf"
@@ -82,6 +110,20 @@ items:
         year   = {2026},
         note   = {Working paper}
       }
+    plate:
+      code: "FIG. III"
+      title: "Formal Verification & Certificates"
+      titleZh: "形式化证明与区间证书"
+      metrics:
+        - value: "46"
+          label: "Lean 4 kernel-verified theorems"
+          labelZh: "条 Lean 4 内核形式化定理"
+        - value: "80-digit"
+          label: "Krawczyk interval certificates"
+          labelZh: "位精度 Krawczyk 区间证书"
+        - value: "3-period"
+          label: "Single-good GEI event trees"
+          labelZh: "三期单商品 GEI 事件树"
     links: []
 
   - id: "gei-cobb-douglas-uniqueness"
@@ -100,7 +142,7 @@ items:
       - "Cobb–Douglas & CRRA"
       - "Lean 4 Formalization"
     summary: "Characterizes global equilibrium uniqueness and minimal multiplicity thresholds in two-period multi-commodity Cobb–Douglas and CRRA incomplete markets via a two-agent spot isomorphism, block-Schur M-matrix and simplicial Z-matrix factorizations, an affine CRRA Jacobian boundary at γ = 1, and rank-one spot-feedback decompositions, accompanied by 38 Lean 4 kernel-verified theorems and 80-digit Krawczyk certificates."
-    summaryZh: "刻画两期多商品 Cobb–Douglas 与 CRRA 不完全市场中的全局均衡唯一性与最小多重均衡临界阈值：通过两消费者现货同构、分块 Schur M-矩阵与单纯形 Z-矩阵分解、γ = 1 处的仿射 CRRA 雅可比边界以及秩一现货反馈分解给出精确界线，并配套 38 条 Lean 4 内核形式化定理与 80 位精度 Krawczyk 证书。"
+    summaryZh: "刻画两期多商品 Cobb–Douglas 与 CRRA 不完全市场中的全局均衡唯一性与最小多重均衡临界阈值：通过两消费者现货同构、分块 Schur M-矩阵与单纯形 Z-矩阵分解、γ = 1 处的仿射 CRRA 雅可比边界以及秩一现货反馈分解给出精确界线，并配套 38 条 Lean 4 内核形式化定理与 80 位精度 Krawczyk 区间证书。"
     abstract: "We characterize global equilibrium existence, uniqueness, and preference-curvature boundaries in two-period pure-exchange incomplete-market economies spanning positive-span numeraire securities and semi-positive physical commodity baskets. First, a multi-commodity spot isomorphism reduces every two-consumer numeraire economy to a single-good equivalent, establishing global uniqueness for single-asset benchmarks and two-asset numeraire markets even where gross substitutability fails. Second, under degree-one incompleteness with three or more consumers, a block-Schur M-matrix factorization secures global uniqueness for single-asset economies with one initial good, whereas adding a second initial good generates multiple interior equilibria; simplicial extreme-ray coordinates resolve two-asset boundaries via strict Z-matrix structure and positive index on the equal-ray-price locus. Third, under constant relative risk aversion, an affine Jacobian identity proves global uniqueness up to logarithmic curvature and immediate multiplicity above unity. Finally, a rank-one spot-feedback decomposition isolates how non-collinear commodity baskets and heterogeneous spot tastes overturn uniqueness outside rank-drop loci."
     bibtex: |
       @unpublished{alba2026geicobbdouglas,
@@ -109,4 +151,18 @@ items:
         year   = {2026},
         note   = {Working paper}
       }
+    plate:
+      code: "FIG. IV"
+      title: "Uniqueness & Multiplicity Thresholds"
+      titleZh: "均衡唯一性与多重临界阈值"
+      metrics:
+        - value: "38"
+          label: "Lean 4 kernel-verified theorems"
+          labelZh: "条 Lean 4 内核形式化定理"
+        - value: "γ = 1"
+          label: "Affine CRRA Jacobian boundary"
+          labelZh: "仿射 CRRA 雅可比临界边界"
+        - value: "80-digit"
+          label: "Krawczyk interval certificates"
+          labelZh: "位精度 Krawczyk 区间证书"
     links: []

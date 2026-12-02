@@ -71,6 +71,23 @@ const showByline = hasCoauthors || showVenue;
 
     {showSummary && <p class="item-summary">{paper.summary}</p>}
 
+    {!compact && paper.plate && (
+      <figure class="monograph-plate" aria-label={`${paper.plate.code} — ${paper.plate.title}`}>
+        <figcaption class="monograph-plate-head">
+          <span class="monograph-plate-code tabular">{paper.plate.code}</span>
+          <span class="monograph-plate-title">{paper.plate.title}</span>
+        </figcaption>
+        <dl class="monograph-plate-grid">
+          {paper.plate.metrics.map((metric) => (
+            <div class="monograph-metric">
+              <dt class="monograph-metric-label">{metric.label}</dt>
+              <dd class="monograph-metric-value tabular">{metric.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </figure>
+    )}
+
     {!compact && paper.tags.length > 0 && (
       <ul class="item-tags" aria-label={ui.papers.topicsAria}>
         {paper.tags.map((tag) => <li class="tag-term">{tag}</li>)}

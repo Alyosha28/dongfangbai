@@ -24,6 +24,20 @@ items:
       - "从 54,000 条公开表态中筛选出 1,224 条政策承诺并聚类为 172 个事件簇，严格执行零前视兑现时点对齐。"
       - "通过双层贝叶斯遗忘后验拆分「不愿（单边虚张声势）」与「不能（外部执行摩擦）」，并控制事件前收益与选举周期。"
       - "预注册的 BH-FDR 检验覆盖黄金、WTI 原油、VIX 与纳斯达克期货，发现显著非对称定价（p = 0.013）：执行能力驱动黄金方向性收益（q = 0.044），WTI 波动率呈现虚张声势折价（q = 5.3e-4，留一年样本外 MSE 降低 13.0%）与约束放大效应（q = 0.022）。"
+    plate:
+      code: "PLATE I"
+      title: "Cross-Asset Policy Commitment Study"
+      titleZh: "跨资产政策承诺事件研究"
+      metrics:
+        - value: "172"
+          label: "Resolution-aligned event clusters"
+          labelZh: "零前视兑现对齐事件簇"
+        - value: "54,000"
+          label: "Public statements screened"
+          labelZh: "条公开表态初筛"
+        - value: "−13.0%"
+          label: "WTI OOS MSE (q = 5.3e-4)"
+          labelZh: "WTI 样本外 MSE（q = 5.3e-4）"
     links: []
 
   - id: "ashare-multifactor-system"
@@ -51,6 +65,20 @@ items:
       - "对覆盖全 A 股的 42 个特征面板执行严格公告日时点对齐与 merge_asof 指数权重完整性审计。"
       - "强制执行 T+1 集合竞价成交、涨跌停买入限制、停牌/跌停锁定与 22.2–30 bps 双边交易成本假设。"
       - "通过 BH-FDR 与净成本过滤将 1,062 个统计显著因子收敛为 155 簇 212 个核心因子与 69 维日度 Löwdin 正交基，并配备无数据依赖的 CI 契约测试。"
+    plate:
+      code: "PLATE II"
+      title: "Point-in-Time Equity Research Funnel"
+      titleZh: "A 股全市场时点研究漏斗"
+      metrics:
+        - value: "4,342"
+          label: "Audited features (42 panels)"
+          labelZh: "个审计特征（42 面板）"
+        - value: "212"
+          label: "Core factors (155 clusters)"
+          labelZh: "个核心因子（155 簇）"
+        - value: "69-dim"
+          label: "Daily Löwdin orthogonal basis"
+          labelZh: "维日度 Löwdin 正交基"
     links: []
 
   - id: "us-asset-risk-system"
@@ -78,6 +106,20 @@ items:
       - "整合 6 个监测领域的 13 条真实序列与 38 组参数依据，基于事前样本分位数设定阈值，输出 54 组规则敏感性与 5,760 组条件现金压力测试。"
       - "在保留历史事件上检验 9 项日/周度公开预警候选与 108 份 ALFRED 家庭偿债历史快照，如实给出「当前公开信号均未通过提前预警准入」的克制结论。"
       - "针对 CME/FICC 清算支付时序、外汇基差与回购续作建立独立 SQL 复算校验，并显式标注未观测的机构级参数边界。"
+    plate:
+      code: "PLATE III"
+      title: "Funding & Collateral Stress Scope"
+      titleZh: "美元融资与抵押清算压力矩阵"
+      metrics:
+        - value: "5,760"
+          label: "Conditional cash stress tests"
+          labelZh: "组条件现金压力测试"
+        - value: "13"
+          label: "Live series across 6 domains"
+          labelZh: "条真实序列（6 监测领域）"
+        - value: "108"
+          label: "ALFRED historical snapshots"
+          labelZh: "份 ALFRED 历史快照"
     links: []
 
   - id: "auto-mining-loop"
@@ -105,6 +147,20 @@ items:
       - "实现 Propose–Probe–Compose、原子提案、active branch / frozen champion 对照、probe-only 探索与共同支持终评机制。"
       - "在 V003 开发面板（6 任务、2 划分、24 个配对单元、288 次模型调用，2017–2020）上验证：memory 显著优于 fixed（中位差 +0.0110，精确符号翻转 p = 0.03125）与 random（+0.0035，p = 0.03125），并如实披露其与 scalar / diagnostic 对比经 Holm 校正无显著差异。"
       - "严格隔离原始市场数据边界，公开克隆即可直接运行合成基准测试、论文统计复算与图表一致性检查。"
+    plate:
+      code: "PLATE IV"
+      title: "V003 Common-Support Evaluation"
+      titleZh: "V003 共同支持对照评测"
+      metrics:
+        - value: "288"
+          label: "Model calls (24 paired units)"
+          labelZh: "次模型调用（24 配对单元）"
+        - value: "+0.0110"
+          label: "Memory vs. fixed (p = 0.03125)"
+          labelZh: "Memory 相对 Fixed 优势"
+        - value: "V001–V003"
+          label: "Reproducible study artifacts"
+          labelZh: "可复现实验与统计复算"
     links:
       - label: "GitHub"
         url: "https://github.com/Alyosha28/auto-mining-loop"

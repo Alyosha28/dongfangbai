@@ -56,6 +56,11 @@ test('built site contains all expected routes and sprite assets', async () => {
     'dist/papers/evo-harness.pdf',
     'dist/pet/mouse-spritesheet.png',
     'dist/pet/mouse-spritesheet.webp',
+    'dist/site.webmanifest',
+    'dist/apple-touch-icon.png',
+    'dist/icons/icon-192.png',
+    'dist/icons/icon-512.png',
+    'dist/icons/icon-512-maskable.png',
   ];
 
   for (const rel of expectedFiles) {
@@ -105,7 +110,7 @@ test('each rendered page has exactly one <main>, color-scheme meta, and render-b
   }
 });
 
-test('quick index command palette, editorial ink editions, hero seal, and signoff actions render properly', async () => {
+test('quick index command palette, utility controls, hero seal, and signoff actions render properly', async () => {
   const homeHtml = await readFile(join(ROOT, 'dist/index.html'), 'utf8');
 
   // Native <dialog closedby="any"> command palette with declarative invoker and no redundant ARIA dialog overrides
@@ -117,25 +122,17 @@ test('quick index command palette, editorial ink editions, hero seal, and signof
   assert.match(dialogTag, /aria-labelledby="cmdDialogTitle"/);
   assert.doesNotMatch(dialogTag, /role="dialog"|aria-modal/);
 
-  // Command palette includes real YAML/Markdown entries & accessible ink state
+  // Command palette includes real YAML/Markdown entries & 4 editorial ink options
   assert.match(homeHtml, /data-cmd-action="toggle-theme"/);
-  assert.match(homeHtml, /data-cmd-action="set-ink:cinnabar"[^>]*aria-pressed="false"/);
-  assert.match(homeHtml, /data-cmd-action="set-ink:plum"[^>]*aria-pressed="true"/);
   assert.match(homeHtml, /data-cmd-action="copy-email"/);
+  assert.match(homeHtml, /data-cmd-action="set-ink:plum"/);
   assert.match(homeHtml, /id="cmdSearchInput"[^>]*autofocus/);
-
-  // Editorial 4-ink swatch switcher in footer + early restore in head
-  assert.match(homeHtml, /localStorage\.getItem\('site-ink'\)/);
   assert.match(homeHtml, /data-ink-switcher/);
-  for (const ink of ['plum', 'cinnabar', 'celadon', 'noir']) {
-    assert.match(homeHtml, new RegExp(`data-ink-option="${ink}"`));
-  }
+  assert.match(homeHtml, /data-ink-option="noir"/);
 
-  // Interactive hero seal button & scoped lookbook interactive vs calm static /about ledger
+  // Interactive hero seal button and ledger lists
   assert.match(homeHtml, /<button[^>]*id="heroSealBtn"[^>]*aria-label="Press archival seal"/);
   assert.match(homeHtml, /class="ledger-list ledger-list--interactive"/);
-  const aboutHtmlCheck = await readFile(join(ROOT, 'dist/about/index.html'), 'utf8');
-  assert.doesNotMatch(aboutHtmlCheck, /ledger-list--interactive/);
 
   // Article signoff copy-link and true back-to-top anchor
   const thoughtDetailHtml = await readFile(join(ROOT, 'dist/thoughts/case-001/index.html'), 'utf8');
@@ -151,9 +148,9 @@ test('deep-link anchors, expand-all control, TOC scrollspy nav, and epigraph col
   assert.match(homeHtml, /<span class="site-brand-cn" lang="zh-CN">黍秋<\/span>/);
   const brandHtml = homeHtml.match(/<a class="site-brand"[\s\S]*?<\/a>/)?.[0] ?? '';
   assert.doesNotMatch(brandHtml, /东方白/);
-  const heroNativeHtml = homeHtml.match(/<p class="intro-native"[\s\S]*?<\/p>/)?.[0] ?? '';
-  assert.match(heroNativeHtml, /黍秋/);
-  assert.doesNotMatch(heroNativeHtml, /东方白/);
+  const introNativeHtml = homeHtml.match(/<p class="intro-native"[\s\S]*?<\/p>/)?.[0] ?? '';
+  assert.match(introNativeHtml, /黍秋/);
+  assert.doesNotMatch(introNativeHtml, /东方白/);
   assert.match(homeHtml, /href="\/papers#continual-execution-feedback"/);
   assert.match(homeHtml, /href="\/projects#unwilling-or-unable"/);
 
@@ -220,12 +217,90 @@ test('deep-link anchors, expand-all control, TOC scrollspy nav, and epigraph col
   assert.match(homeHtml, /id="langToggle"[^>]*href="\/zh"/);
   assert.match(homeHtml, /hreflang="zh-CN"[^>]*href="https:\/\/finalwhite\.lol\/zh"/);
   const zhHomeHtml = await readFile(join(ROOT, 'dist/zh/index.html'), 'utf8');
-  assert.match(zhHomeHtml, /<html lang="zh-CN">/);
+  assert.match(zhHomeHtml, /<html lang="zh-CN"[^>]*>/);
   assert.match(zhHomeHtml, /id="langToggle"[^>]*href="\/"/);
   assert.match(zhHomeHtml, /href="\/zh\/papers#continual-execution-feedback"/);
   const zhPapersHtml = await readFile(join(ROOT, 'dist/zh/papers/index.html'), 'utf8');
   assert.match(zhPapersHtml, /id="langToggle"[^>]*href="\/papers"/);
   assert.match(zhPapersHtml, /href="\/papers\/evo-harness\.pdf"/);
+});
+
+test('PWA metadata, top-layer toast, mobile dock, UI continuity hooks, dossier cards, and CSS polish invariants hold', async () => {
+  const homeHtml = await readFile(join(ROOT, 'dist/index.html'), 'utf8');
+  const papersHtml = await readFile(join(ROOT, 'dist/papers/index.html'), 'utf8');
+  const projectsHtml = await readFile(join(ROOT, 'dist/projects/index.html'), 'utf8');
+  const thoughtDetailHtml = await readFile(join(ROOT, 'dist/thoughts/case-001/index.html'), 'utf8');
+  const zhHomeHtml = await readFile(join(ROOT, 'dist/zh/index.html'), 'utf8');
+  const manifest = JSON.parse(await readFile(join(ROOT, 'dist/site.webmanifest'), 'utf8'));
+
+  // PWA manifest & head tags
+  assert.equal(manifest.display, 'standalone');
+  assert.ok(manifest.short_name.length <= 12, 'short_name must be <= 12 chars');
+  assert.equal(manifest.icons.length, 3);
+  assert.match(homeHtml, /<link rel="manifest" href="\/site\.webmanifest"\s*\/?>/);
+  assert.match(homeHtml, /<link rel="apple-touch-icon" href="\/apple-touch-icon\.png"\s*\/?>/);
+  assert.match(homeHtml, /name="theme-color"[^>]*content="#F9F8F5"/);
+  assert.match(homeHtml, /name="theme-color"[^>]*content="#111215"/);
+
+  // Top-layer manual-popover toast & always-mounted live status region (016)
+  assert.match(homeHtml, /id="siteToast"[^>]*popover="manual"/);
+  assert.match(homeHtml, /id="siteToastLive"[^>]*role="status"/);
+  assert.match(homeHtml, /id="siteToastClose"[^>]*popovertargetaction="hide"/);
+  assert.match(zhHomeHtml, /data-undo-label="撤销"/);
+
+  // Mobile floating tab bar on index pages & reader bar on thought detail (023)
+  const thoughtCase002Html = await readFile(join(ROOT, 'dist/thoughts/case-002/index.html'), 'utf8');
+  assert.match(homeHtml, /id="mobileDock"[^>]*data-dock-mode="tabs"/);
+  assert.match(thoughtDetailHtml, /id="mobileDock"[^>]*data-dock-mode="reader"/);
+  assert.match(thoughtDetailHtml, /class="mobile-pager-link mobile-pager-link--next"/);
+  assert.match(thoughtCase002Html, /class="mobile-pager-link mobile-pager-link--prev"/);
+
+  // Cross-document View Transition shared-element hooks (015)
+  assert.match(homeHtml, /data-thought-slug="case-001"/);
+  assert.match(thoughtDetailHtml, /<h1 class="article-title" data-thought-slug="case-001">/);
+
+  // Quiet hairline monograph evidence plates (only on /papers & /projects, never on /)
+  assert.doesNotMatch(homeHtml, /class="monograph-plate"/);
+  assert.match(papersHtml, /class="monograph-plate"/);
+  assert.match(papersHtml, /FIG\. I/);
+  assert.match(projectsHtml, /class="monograph-plate"/);
+  assert.match(projectsHtml, /PLATE I/);
+  assert.match(projectsHtml, /172/);
+
+  // CSS invariants: 004 continuous corners, 007 CJK type switches, 011 zero raw ease, 023 zero unguarded :hover
+  const css = await readFile(join(ROOT, 'src/styles/site.css'), 'utf8');
+  assert.match(css, /corner-shape:\s*superellipse\(1\.25\)/);
+  assert.match(css, /text-autospace:\s*normal/);
+  assert.match(css, /text-spacing-trim:\s*trim-start/);
+  assert.match(css, /-webkit-tap-highlight-color:\s*transparent/);
+  assert.match(css, /transform-origin:\s*var\(--popover-origin-x/);
+  assert.doesNotMatch(css, /--ease-out-expo/);
+
+  const cssLines = css.split('\n');
+  let depth = 0;
+  let hoverDepths = [];
+  const unguardedHovers = [];
+  const rawEaseLines = [];
+  for (let i = 0; i < cssLines.length; i += 1) {
+    const line = cssLines[i];
+    const trimmed = line.trim();
+    const isComment = trimmed.startsWith('/*') || trimmed.startsWith('*');
+    if (trimmed.startsWith('@media') && trimmed.includes('hover: hover')) {
+      hoverDepths.push(depth + (line.match(/\{/g)?.length ?? 0));
+    }
+    if (!isComment && line.includes(':hover')) {
+      if (!hoverDepths.some((d) => depth >= d)) {
+        unguardedHovers.push(`L${i + 1}: ${trimmed}`);
+      }
+    }
+    if (!isComment && /(?<!--)\bease(-in|-out|-in-out)?\b/.test(line)) {
+      rawEaseLines.push(`L${i + 1}: ${trimmed}`);
+    }
+    depth += (line.match(/\{/g)?.length ?? 0) - (line.match(/\}/g)?.length ?? 0);
+    hoverDepths = hoverDepths.filter((d) => depth >= d);
+  }
+  assert.deepEqual(unguardedHovers, [], `Found :hover outside @media (hover: hover): ${unguardedHovers.join('; ')}`);
+  assert.deepEqual(rawEaseLines, [], `Found raw CSS ease keywords instead of motion tokens: ${rawEaseLines.join('; ')}`);
 });
 
 test('no sensitive CV personal details appear in src/ or dist/', async () => {

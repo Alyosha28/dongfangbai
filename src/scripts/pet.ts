@@ -62,8 +62,8 @@ export function initPixelPet(): void {
     }
   }
 
-  function showNote(text: string, durationMs = 2600): void {
-    announce(text);
+  function showNote(text: string, durationMs = 2600, shouldAnnounce = true): void {
+    if (shouldAnnounce) announce(text);
     if (!noteEl) return;
     window.clearTimeout(noteTimer);
     noteEl.removeAttribute('data-closing');
@@ -88,11 +88,11 @@ export function initPixelPet(): void {
     }, 35_000);
   }
 
-  function triggerWave(message?: string): void {
+  function triggerWave(message?: string, shouldAnnounce = true): void {
     if (paused || document.visibilityState === 'hidden') return;
     window.clearTimeout(waveTimer);
     setState('wave');
-    if (message) showNote(message);
+    if (message) showNote(message, 2600, shouldAnnounce);
     waveTimer = window.setTimeout(() => {
       if (!paused) setState('idle');
       resetSleepTimer();
@@ -142,14 +142,11 @@ export function initPixelPet(): void {
     }
   });
 
-  document.addEventListener('site:copied', (event) => {
-    const custom = event as CustomEvent<{ label?: string }>;
-    const label = custom.detail?.label ?? 'Copied';
-    if (paused) {
-      showNote(label);
-      return;
-    }
-    triggerWave(label);
+  // Status/Action toasts handle primary announcement & viewport feedback for copy/ink events;
+  // PixelPet responds silently with a playful wave without duplicating live-region announcements.
+  document.addEventListener('site:copied', () => {
+    if (paused) return;
+    triggerWave(undefined, false);
   });
 
   let sealIndex = 0;
@@ -163,15 +160,9 @@ export function initPixelPet(): void {
     triggerWave(line);
   });
 
-  document.addEventListener('site:ink-changed', (event) => {
-    const custom = event as CustomEvent<{ label?: string }>;
-    const label = custom.detail?.label;
-    if (!label) return;
-    if (paused) {
-      showNote(`Ink: ${label}`);
-      return;
-    }
-    triggerWave(`Ink: ${label}`);
+  document.addEventListener('site:ink-changed', () => {
+    if (paused) return;
+    triggerWave(undefined, false);
   });
 
   document.addEventListener('site:pet-wave', () => {

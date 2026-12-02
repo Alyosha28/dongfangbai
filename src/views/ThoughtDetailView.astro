@@ -9,10 +9,19 @@ export interface Props {
   entry: CollectionEntry<'thoughts'>;
   prev: CollectionEntry<'thoughts'> | null;
   next: CollectionEntry<'thoughts'> | null;
+  loopPrev?: CollectionEntry<'thoughts'> | null;
+  loopNext?: CollectionEntry<'thoughts'> | null;
   locale?: Locale;
 }
 
-const { entry, prev, next, locale = 'en' } = Astro.props;
+const {
+  entry,
+  prev,
+  next,
+  loopPrev = prev,
+  loopNext = next,
+  locale = 'en',
+} = Astro.props;
 const ui = getUi(locale);
 const profile = getProfile(locale);
 const { Content, headings } = await entry.render();
@@ -25,6 +34,27 @@ const readTime = estimateReadTime(entry.body ?? '', entry.data.readTime, locale)
 const pageLang = entry.data.lang === 'zh' ? 'zh-CN' : 'en';
 const chromeLang = locale === 'zh' ? 'zh-CN' : 'en';
 const displayName = locale === 'zh' ? profile.nativeName || profile.name : profile.name;
+const readerPager =
+  loopPrev || loopNext
+    ? {
+        prev: loopPrev
+          ? {
+              href: localizePath(`/thoughts/${loopPrev.slug}`, locale),
+              title: loopPrev.data.title,
+              slug: loopPrev.slug,
+            }
+          : null,
+        next: loopNext
+          ? {
+              href: localizePath(`/thoughts/${loopNext.slug}`, locale),
+              title: loopNext.data.title,
+              slug: loopNext.slug,
+            }
+          : null,
+        copyLabel: ui.thoughts.linkCopied,
+        copyAria: ui.thoughts.copyLink,
+      }
+    : undefined;
 ---
 <Site
   view="thought"
@@ -34,6 +64,7 @@ const displayName = locale === 'zh' ? profile.nativeName || profile.name : profi
   description={entry.data.subtitle || entry.data.title}
   showProgress={true}
   wide={hasRail}
+  readerPager={readerPager}
 >
   <div class:list={['article-stage', { 'has-rail': hasRail }]}>
     {hasRail &&
@@ -66,7 +97,7 @@ const displayName = locale === 'zh' ? profile.nativeName || profile.name : profi
               <span aria-hidden="true">·</span>
             </>
           )}
-          <time datetime={dateIso}>{dateIso}</time>
+          <time datetime={dateIso} data-thought-date={entry.slug}>{dateIso}</time>
           <span aria-hidden="true">·</span>
           <span>{readTime}</span>
           {entry.data.tags.length > 0 && (
@@ -76,7 +107,7 @@ const displayName = locale === 'zh' ? profile.nativeName || profile.name : profi
             </>
           )}
         </div>
-        <h1 class="article-title">{entry.data.title}</h1>
+        <h1 class="article-title" data-thought-slug={entry.slug}>{entry.data.title}</h1>
         {entry.data.subtitle && <p class="article-subtitle">{entry.data.subtitle}</p>}
       </header>
 
@@ -116,7 +147,7 @@ const displayName = locale === 'zh' ? profile.nativeName || profile.name : profi
       {(prev || next) && (
         <nav class="article-pager" aria-label={ui.thoughts.adjacentAria}>
           {prev ? (
-            <a class="pager-link" href={localizePath(`/thoughts/${prev.slug}`, locale)}>
+            <a class="pager-link" href={localizePath(`/thoughts/${prev.slug}`, locale)} data-thought-nav="prev">
               <span class="pager-label">
                 <Icon name="arrow-left" size={13} />
                 <span>{ui.thoughts.previous}</span>
@@ -127,7 +158,7 @@ const displayName = locale === 'zh' ? profile.nativeName || profile.name : profi
             <div class="pager-spacer" aria-hidden="true"></div>
           )}
           {next ? (
-            <a class="pager-link pager-link--next" href={localizePath(`/thoughts/${next.slug}`, locale)}>
+            <a class="pager-link pager-link--next" href={localizePath(`/thoughts/${next.slug}`, locale)} data-thought-nav="next">
               <span class="pager-label">
                 <span>{ui.thoughts.next}</span>
                 <Icon name="arrow-right" size={13} />

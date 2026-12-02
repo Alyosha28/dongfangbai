@@ -40,6 +40,23 @@ const HeadingTag = headingLevel;
     {project.subtitle && <p class="item-subtitle">{project.subtitle}</p>}
     {(!compact || !project.subtitle) && <p class="item-summary">{project.summary}</p>}
 
+    {!compact && project.plate && (
+      <figure class="monograph-plate" aria-label={`${project.plate.code} — ${project.plate.title}`}>
+        <figcaption class="monograph-plate-head">
+          <span class="monograph-plate-code tabular">{project.plate.code}</span>
+          <span class="monograph-plate-title">{project.plate.title}</span>
+        </figcaption>
+        <dl class="monograph-plate-grid">
+          {project.plate.metrics.map((metric) => (
+            <div class="monograph-metric">
+              <dt class="monograph-metric-label">{metric.label}</dt>
+              <dd class="monograph-metric-value tabular">{metric.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </figure>
+    )}
+
     {showHighlights && project.highlights.length > 0 && (
       <ul class="item-highlights">
         {project.highlights.map((item) => <li>{item}</li>)}

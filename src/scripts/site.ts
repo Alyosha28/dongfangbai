@@ -1,4 +1,5 @@
 import { initPixelPet } from './pet';
+import { getToastLabels, initToast, showToast } from './toast';
 import { closeTopLayerDialog, supportsTopLayerExit } from './transitions';
 
 type InkId = 'plum' | 'cinnabar' | 'celadon' | 'noir';
@@ -25,7 +26,30 @@ function initNavbar(): void {
   const header = document.getElementById('siteHeader');
   const inner = header?.querySelector('.header-inner') as HTMLElement | null;
   const menu = document.getElementById('site-menu') as HTMLElement | null;
+  const menuBtn = header?.querySelector('.menu-button') as HTMLButtonElement | null;
   if (!header || !inner || !menu) return;
+
+  // Note: Popover origin — align scale origin to the exact center-bottom of the menu button
+  const updateMenuOrigin = () => {
+    if (!menuBtn || header.classList.contains('is-wide')) return;
+    const btnRect = menuBtn.getBoundingClientRect();
+    const menuRect = menu.getBoundingClientRect();
+    const gutter = Math.min(24, Math.max(16, window.innerWidth * 0.04));
+    const menuWidth = menuRect.width > 0 ? menuRect.width : Math.min(window.innerWidth * 0.82, 240);
+    const menuLeft = menuRect.width > 0 ? menuRect.left : window.innerWidth - gutter - menuWidth;
+    const rawOriginX = btnRect.left + btnRect.width / 2 - menuLeft;
+    const clampedX = Math.max(16, Math.min(menuWidth - 16, rawOriginX));
+    menu.style.setProperty('--popover-origin-x', `${Math.round(clampedX)}px`);
+  };
+
+  menuBtn?.addEventListener('pointerdown', updateMenuOrigin, { passive: true });
+  menuBtn?.addEventListener('click', updateMenuOrigin);
+  menu.addEventListener('beforetoggle', (event) => {
+    const toggleEvent = event as Event & { newState?: string };
+    if (toggleEvent.newState === 'open') {
+      updateMenuOrigin();
+    }
+  });
 
   let lastCollapsedWidth = 0;
 
@@ -61,6 +85,7 @@ function initNavbar(): void {
       header.classList.remove('is-wide');
       menu.setAttribute('popover', 'auto');
       lastCollapsedWidth = currentWidth;
+      updateMenuOrigin();
       if (wasOpen && typeof menu.showPopover === 'function') {
         try {
           menu.showPopover();
@@ -101,17 +126,38 @@ function initColorSchemeToggle(): void {
     return getSystemScheme();
   };
 
+  const syncThemeColorMeta = (mode: 'light' | 'dark' | 'auto') => {
+    const lightMeta = document.querySelector<HTMLMetaElement>('meta[data-theme-color="light"]');
+    const darkMeta = document.querySelector<HTMLMetaElement>('meta[data-theme-color="dark"]');
+    if (!lightMeta || !darkMeta) return;
+    if (mode === 'auto') {
+      lightMeta.content = '#F9F8F5';
+      lightMeta.media = '(prefers-color-scheme: light)';
+      darkMeta.content = '#111215';
+      darkMeta.media = '(prefers-color-scheme: dark)';
+    } else {
+      const hex = mode === 'dark' ? '#111215' : '#F9F8F5';
+      lightMeta.content = hex;
+      lightMeta.removeAttribute('media');
+      darkMeta.content = hex;
+      darkMeta.removeAttribute('media');
+    }
+  };
+
   const applyScheme = (target: 'light' | 'dark', system: 'light' | 'dark') => {
     try {
       if (target === system) {
         localStorage.removeItem('color-scheme');
         meta.content = 'light dark';
+        syncThemeColorMeta('auto');
       } else {
         localStorage.setItem('color-scheme', target);
         meta.content = target;
+        syncThemeColorMeta(target);
       }
     } catch {
       meta.content = target === system ? 'light dark' : target;
+      syncThemeColorMeta(target === system ? 'auto' : target);
     }
   };
 
@@ -173,8 +219,10 @@ function initColorSchemeToggle(): void {
     if (event.key !== 'color-scheme') return;
     if (event.newValue === 'light' || event.newValue === 'dark') {
       meta.content = event.newValue;
+      syncThemeColorMeta(event.newValue);
     } else {
       meta.content = 'light dark';
+      syncThemeColorMeta('auto');
     }
   });
 }
@@ -216,7 +264,11 @@ function initInkSwitcher(): void {
     }
   };
 
+  let currentInk: InkId = isInkId(root.dataset.ink) ? root.dataset.ink : 'plum';
+
   const applyInk = (ink: InkId, announce = true) => {
+    const previousInk = currentInk;
+    currentInk = ink;
     try {
       if (ink === 'plum') {
         localStorage.removeItem('site-ink');
@@ -225,18 +277,30 @@ function initInkSwitcher(): void {
       }
     } catch {}
     syncUi(ink);
-    if (announce) {
+    if (announce && ink !== previousInk) {
+      const nextLabel = getInkLabel(ink);
+      const prevLabel = getInkLabel(previousInk);
+      const labels = getToastLabels();
       document.dispatchEvent(
-        new CustomEvent('site:ink-changed', { detail: { ink, label: getInkLabel(ink) } })
+        new CustomEvent('site:ink-changed', { detail: { ink, label: nextLabel } })
       );
+      showToast({
+        text: `${labels.inkPrefix}${nextLabel}`,
+        kind: 'action',
+        icon: 'ink',
+        sheen: false,
+        actionLabel: labels.undo,
+        onAction: () => {
+          applyInk(previousInk, false);
+          return { text: `${labels.inkRevertedPrefix}${prevLabel}`, duration: 1600 };
+        },
+      });
     }
   };
 
   applyInkFn = applyInk;
 
-  const initialRaw = root.dataset.ink;
-  const initialInk: InkId = isInkId(initialRaw) ? initialRaw : 'plum';
-  syncUi(initialInk);
+  syncUi(currentInk);
 
   for (const btn of swatches) {
     btn.addEventListener('click', () => {
@@ -249,7 +313,8 @@ function initInkSwitcher(): void {
 
   window.addEventListener('storage', (event) => {
     if (event.key !== 'site-ink') return;
-    syncUi(isInkId(event.newValue) ? event.newValue : 'plum');
+    currentInk = isInkId(event.newValue) ? event.newValue : 'plum';
+    syncUi(currentInk);
   });
 }
 
@@ -562,17 +627,18 @@ function initCopyButtons(): void {
 
     if (ok) {
       target.dataset.copied = 'true';
-      if (status) {
-        status.textContent = '';
-        requestAnimationFrame(() => {
-          status.textContent = 'Copied';
-        });
-      }
+      if (status) status.textContent = '';
+      showToast({
+        text: feedbackLabel,
+        kind: 'status',
+        icon: 'check',
+        sheen: true,
+        triggerEl: target,
+      });
       document.dispatchEvent(new CustomEvent('site:copied', { detail: { label: feedbackLabel } }));
 
       const nextTimer = window.setTimeout(() => {
         delete target.dataset.copied;
-        if (status) status.textContent = '';
       }, 2200);
       timers.set(target, nextTimer);
     } else {
@@ -659,6 +725,16 @@ function initCommandPalette(): void {
 
     if (emptyEl) {
       emptyEl.hidden = visibleCount > 0;
+      if (visibleCount === 0) {
+        const trimmed = query.trim();
+        const fallback = emptyEl.dataset.emptyDefault ?? 'No matching entries in the index.';
+        const isZh = document.documentElement.lang.startsWith('zh');
+        emptyEl.textContent = trimmed
+          ? isZh
+            ? `未找到与「${trimmed}」匹配的条目。`
+            : `No entries match "${trimmed}".`
+          : fallback;
+      }
     }
 
     if (statusEl) {
@@ -676,6 +752,11 @@ function initCommandPalette(): void {
   const prepareOpen = () => {
     dialog.removeAttribute('data-closing');
     dialog.removeAttribute('data-instant-close');
+    // Set recede origin to current viewport center so scaling behind dialog never jumps vertically
+    document.documentElement.style.setProperty(
+      '--recede-origin-y',
+      `${Math.round(window.scrollY + window.innerHeight * 0.4)}px`
+    );
     input.value = '';
     applyFilter('');
     requestAnimationFrame(() => {
@@ -809,7 +890,7 @@ function initCommandPalette(): void {
   });
 
   dialog.addEventListener('pointermove', (event) => {
-    if (document.activeElement !== input) return;
+    if (event.pointerType === 'touch' || document.activeElement !== input) return;
     const item = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-cmd-item]');
     if (!item) return;
     const visible = getVisibleItems();
@@ -859,9 +940,17 @@ function initCommandPalette(): void {
       const value = item.dataset.cmdValue ?? '';
       if (value) {
         const ok = await copyText(value);
+        const label = ok ? (document.documentElement.lang.startsWith('zh') ? '邮箱已复制' : 'Email copied') : `Email: ${value}`;
+        showToast({
+          text: label,
+          kind: 'status',
+          icon: 'check',
+          sheen: ok,
+          triggerEl: trigger,
+        });
         document.dispatchEvent(
           new CustomEvent('site:copied', {
-            detail: { label: ok ? 'Email copied' : `Email: ${value}` },
+            detail: { label },
           })
         );
       }
@@ -933,7 +1022,304 @@ function initLangSwitcher(): void {
   });
 }
 
+function initTouchActiveSupport(): void {
+  // iOS Safari only applies :active on touch when the document listens for touchstart
+  document.addEventListener('touchstart', () => {}, { passive: true });
+}
+
+function initMobileDock(): void {
+  const dockWrap = document.getElementById('mobileDock') as HTMLElement | null;
+  if (!dockWrap) return;
+
+  const reducedMotionMql = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const mode = dockWrap.dataset.dockMode;
+  const dock = dockWrap.querySelector<HTMLElement>('.mobile-dock');
+  if (!dock) return;
+
+  // Tapping the current view tab smoothly scrolls back to top (023 3b)
+  if (mode === 'tabs') {
+    const activeTab = dock.querySelector<HTMLAnchorElement>('.mobile-tab-item[aria-current="page"]');
+    activeTab?.addEventListener('click', (event) => {
+      if (dockWrap.dataset.folded === 'true') return;
+      event.preventDefault();
+      window.scrollTo({
+        top: 0,
+        behavior: reducedMotionMql.matches ? 'auto' : 'smooth',
+      });
+    });
+  }
+
+  let folded = false;
+  let lastY = window.scrollY;
+  let deltaAccum = 0;
+  let lastDir: 'down' | 'up' | null = null;
+  let lockedUntil = 0;
+  let pendingState: boolean | null = null;
+  let pendingTimer: number | undefined;
+
+  const FOLD_THRESHOLD = 8;
+  const TOP_OPEN_ZONE = 48;
+  const LOCK_MS = 320;
+
+  const setFolded = (next: boolean, immediate = false) => {
+    if (folded === next) return;
+    if (next && dockWrap.matches(':focus-within')) return;
+
+    const now = performance.now();
+    if (!immediate && now < lockedUntil && !reducedMotionMql.matches) {
+      pendingState = next;
+      window.clearTimeout(pendingTimer);
+      pendingTimer = window.setTimeout(() => {
+        if (pendingState !== null) {
+          const target = pendingState;
+          pendingState = null;
+          setFolded(target, false);
+        }
+      }, lockedUntil - now + 10);
+      return;
+    }
+
+    window.clearTimeout(pendingTimer);
+    folded = next;
+    dockWrap.dataset.folded = folded ? 'true' : 'false';
+    lockedUntil = reducedMotionMql.matches ? 0 : now + LOCK_MS;
+    pendingState = null;
+  };
+
+  // Tapping the folded capsule opens it immediately before navigating
+  dock.addEventListener(
+    'click',
+    (event) => {
+      if (!folded) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setFolded(false, true);
+    },
+    { capture: true }
+  );
+
+  // Never fold while keyboard focus is inside; entering focus expands immediately
+  dockWrap.addEventListener('focusin', () => {
+    if (folded) setFolded(false, true);
+  });
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      const y = window.scrollY;
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+
+      // Ignore rubber-band bounce past either end
+      if (y < 0 || (maxScroll > 0 && y > maxScroll)) {
+        lastY = Math.max(0, Math.min(maxScroll, y));
+        return;
+      }
+
+      if (y <= TOP_OPEN_ZONE) {
+        lastY = y;
+        deltaAccum = 0;
+        lastDir = null;
+        setFolded(false, true);
+        return;
+      }
+
+      const diff = y - lastY;
+      lastY = y;
+
+      // Ignore jumps larger than a viewport (restored position, anchor jump)
+      if (Math.abs(diff) > window.innerHeight || diff === 0) {
+        deltaAccum = 0;
+        lastDir = null;
+        return;
+      }
+
+      const dir: 'down' | 'up' = diff > 0 ? 'down' : 'up';
+      if (dir !== lastDir) {
+        lastDir = dir;
+        deltaAccum = Math.abs(diff);
+      } else {
+        deltaAccum += Math.abs(diff);
+      }
+
+      if (deltaAccum >= FOLD_THRESHOLD) {
+        setFolded(dir === 'down');
+        deltaAccum = 0;
+      }
+    },
+    { passive: true }
+  );
+}
+
+interface ViewTransitionLike {
+  finished: Promise<void>;
+  types?: Set<string>;
+}
+
+interface PageNavigationEventLike extends Event {
+  viewTransition?: ViewTransitionLike | null;
+  activation?: {
+    from?: { url?: string | null } | null;
+    entry?: { url?: string | null } | null;
+  } | null;
+}
+
+function extractThoughtSlug(urlString: string | null | undefined): string | null {
+  if (!urlString) return null;
+  try {
+    const pathname = new URL(urlString, window.location.origin).pathname.replace(/\/+$/, '');
+    const match = pathname.match(/^\/(?:zh\/)?thoughts\/([^/]+)$/);
+    return match ? decodeURIComponent(match[1]) : null;
+  } catch {
+    return null;
+  }
+}
+
+function initThoughtContinuity(): void {
+  // Record prev/next direction when clicking adjacent article navigation links
+  document.addEventListener('click', (event) => {
+    const navLink = (event.target as HTMLElement | null)?.closest<HTMLAnchorElement>('[data-thought-nav]');
+    if (!navLink) return;
+    try {
+      sessionStorage.setItem('site-thought-nav', navLink.dataset.thoughtNav ?? '');
+    } catch {}
+  });
+
+  const assignSharedNames = (slug: string): HTMLElement[] => {
+    const tagged: HTMLElement[] = [];
+    const safeSlug = CSS.escape(slug);
+    const titleEl = document.querySelector<HTMLElement>(`[data-thought-slug="${safeSlug}"]`);
+    if (titleEl) {
+      titleEl.style.viewTransitionName = 'thought-title';
+      tagged.push(titleEl);
+    }
+    const dateEl = document.querySelector<HTMLElement>(`[data-thought-date="${safeSlug}"]`);
+    if (dateEl) {
+      dateEl.style.viewTransitionName = 'thought-date';
+      tagged.push(dateEl);
+    }
+    return tagged;
+  };
+
+  const clearSharedNames = (elements: HTMLElement[]) => {
+    for (const el of elements) {
+      el.style.removeProperty('view-transition-name');
+    }
+  };
+
+  window.addEventListener('pageswap', (rawEvent) => {
+    const event = rawEvent as PageNavigationEventLike;
+    if (!event.viewTransition || !event.activation) return;
+    const fromSlug = extractThoughtSlug(event.activation.from?.url);
+    const toSlug = extractThoughtSlug(event.activation.entry?.url);
+
+    let tagged: HTMLElement[] = [];
+    if (!fromSlug && toSlug) {
+      event.viewTransition.types?.add('thought-forward');
+      tagged = assignSharedNames(toSlug);
+    } else if (fromSlug && !toSlug) {
+      event.viewTransition.types?.add('thought-back');
+      tagged = assignSharedNames(fromSlug);
+    }
+
+    if (tagged.length > 0) {
+      event.viewTransition.finished.finally(() => clearSharedNames(tagged));
+    }
+  });
+
+  window.addEventListener('pagereveal', (rawEvent) => {
+    const event = rawEvent as PageNavigationEventLike;
+    if (!event.viewTransition) return;
+    const activation = (window as Window & { navigation?: { activation?: PageNavigationEventLike['activation'] } })
+      .navigation?.activation;
+    if (!activation) return;
+
+    const fromSlug = extractThoughtSlug(activation.from?.url);
+    const toSlug = extractThoughtSlug(activation.entry?.url);
+
+    let tagged: HTMLElement[] = [];
+    if (!fromSlug && toSlug) {
+      event.viewTransition.types?.add('thought-forward');
+      tagged = assignSharedNames(toSlug);
+    } else if (fromSlug && !toSlug) {
+      event.viewTransition.types?.add('thought-back');
+      tagged = assignSharedNames(fromSlug);
+    } else if (fromSlug && toSlug && fromSlug !== toSlug) {
+      let navDir = '';
+      try {
+        navDir = sessionStorage.getItem('site-thought-nav') ?? '';
+        sessionStorage.removeItem('site-thought-nav');
+      } catch {}
+      if (navDir === 'prev') event.viewTransition.types?.add('thought-prev');
+      if (navDir === 'next') event.viewTransition.types?.add('thought-next');
+    }
+
+    if (tagged.length > 0) {
+      event.viewTransition.finished.finally(() => clearSharedNames(tagged));
+    }
+  });
+}
+
+function initCodeBlocks(): void {
+  const blocks = Array.from(document.querySelectorAll<HTMLPreElement>('.prose pre'));
+  if (blocks.length === 0) return;
+  const labels = getToastLabels();
+
+  for (const pre of blocks) {
+    if (pre.parentElement?.classList.contains('code-figure')) continue;
+
+    const rawLang =
+      pre.getAttribute('data-language') ||
+      pre.querySelector('code')?.className.match(/language-([\w-]+)/)?.[1] ||
+      '';
+    const langLabel = rawLang && rawLang !== 'plaintext' && rawLang !== 'text' ? rawLang : 'code';
+    const codeText = pre.querySelector('code')?.textContent ?? pre.textContent ?? '';
+
+    const figure = document.createElement('div');
+    figure.className = 'code-figure';
+
+    const toolbar = document.createElement('div');
+    toolbar.className = 'code-toolbar';
+
+    const badge = document.createElement('span');
+    badge.className = 'code-lang';
+    badge.textContent = langLabel;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'copy-btn copy-btn--quiet code-copy-btn';
+    btn.dataset.copyText = codeText.replace(/\n$/, '');
+    btn.dataset.copyLabel = labels.codeCopied;
+    btn.innerHTML =
+      `<span class="copy-icon-default" aria-hidden="true"><svg class="ui-icon" width="13" height="13" viewBox="0 0 16 16" fill="none"><rect x="5.5" y="5.5" width="7.5" height="8" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 5.5V3.75C10.5 3.06 9.94 2.5 9.25 2.5H3.75C3.06 2.5 2.5 3.06 2.5 3.75V9.25C2.5 9.94 3.06 10.5 3.75 10.5H5.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span>` +
+      `<span class="copy-icon-done" aria-hidden="true"><svg class="ui-icon" width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5L6.5 11.5L12.75 4.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>` +
+      `<span class="copy-btn-label">${labels.copyCode}</span>`;
+
+    toolbar.append(badge, btn);
+    pre.parentNode?.insertBefore(figure, pre);
+    figure.append(toolbar, pre);
+  }
+}
+
+function initTruncationTooltips(): void {
+  const selector = '.cmd-item-title, .cmd-item-sub, .mobile-pager-title, .article-toc a';
+  const syncTitle = (event: Event) => {
+    const el = (event.target as HTMLElement | null)?.closest<HTMLElement>(selector);
+    if (!el) return;
+    const isTruncated = el.scrollWidth > el.clientWidth + 1;
+    if (isTruncated) {
+      const text = el.textContent?.trim();
+      if (text) el.setAttribute('title', text);
+    } else if (el.hasAttribute('title')) {
+      el.removeAttribute('title');
+    }
+  };
+  document.addEventListener('pointerover', syncTitle, { passive: true });
+  document.addEventListener('focusin', syncTitle, { passive: true });
+}
+
 export function initSite(): void {
+  initTouchActiveSupport();
+  initToast();
   initNavbar();
   initColorSchemeToggle();
   initInkSwitcher();
@@ -945,6 +1331,10 @@ export function initSite(): void {
   initThoughtFilter();
   initCopyButtons();
   initCommandPalette();
+  initMobileDock();
+  initThoughtContinuity();
+  initCodeBlocks();
+  initTruncationTooltips();
   initNotFoundPath();
   initPixelPet();
 }

@@ -141,6 +141,7 @@ const thoughts = (await getCollection('thoughts'))
                 class="thought-row-title"
                 href={localizePath(`/thoughts/${thought.slug}`, locale)}
                 lang={thought.data.lang === 'zh' ? 'zh-CN' : 'en'}
+                data-thought-slug={thought.slug}
               >
                 {thought.data.title}
               </a>
@@ -151,7 +152,7 @@ const thoughts = (await getCollection('thoughts'))
               )}
             </div>
             <div class="thought-row-meta">
-              <time datetime={dateIso}>{dateIso}</time>
+              <time datetime={dateIso} data-thought-date={thought.slug}>{dateIso}</time>
               <span class="meta-dot" aria-hidden="true">·</span>
               <span>{readTime}</span>
             </div>

@@ -78,6 +78,19 @@ const ProfileSchema = z.object({
   links: z.array(ProfileLinkSchema).nullish().transform((v) => v ?? []),
 });
 
+const PlateMetricSchema = z.object({
+  value: z.string(),
+  label: z.string(),
+  labelZh: optStr,
+});
+
+const PlateSchema = z.object({
+  code: z.string(),
+  title: z.string(),
+  titleZh: optStr,
+  metrics: z.array(PlateMetricSchema).min(1),
+});
+
 const PaperSchema = z.object({
   id: z.string(),
   title: z.string(),
@@ -93,6 +106,7 @@ const PaperSchema = z.object({
   summaryZh: optStr,
   abstract: optStr,
   bibtex: optStr,
+  plate: PlateSchema.optional(),
   links: z.array(LinkSchema).nullish().transform((v) => v ?? []),
 });
 
@@ -112,6 +126,7 @@ const ProjectSchema = z.object({
   summaryZh: optStr,
   highlights: optStrArr,
   highlightsZh: optStrArr,
+  plate: PlateSchema.optional(),
   links: z.array(LinkSchema).nullish().transform((v) => v ?? []),
 });
 
@@ -155,6 +170,18 @@ export function getProfile(locale: Locale = 'en'): Profile {
   };
 }
 
+function localizePlate(plate: Paper['plate'], locale: Locale): Paper['plate'] {
+  if (!plate || locale !== 'zh') return plate;
+  return {
+    ...plate,
+    title: plate.titleZh || plate.title,
+    metrics: plate.metrics.map((m) => ({
+      ...m,
+      label: m.labelZh || m.label,
+    })),
+  };
+}
+
 export function getPapers(locale: Locale = 'en'): Paper[] {
   const items = loadYamlFile('src/data/papers.yaml', z.object({ items: z.array(PaperSchema) })).items;
   if (locale !== 'zh') return items;
@@ -162,6 +189,7 @@ export function getPapers(locale: Locale = 'en'): Paper[] {
     ...paper,
     status: paper.statusZh || paper.status,
     summary: paper.summaryZh || paper.summary,
+    plate: localizePlate(paper.plate, locale),
   }));
 }
 
@@ -176,6 +204,7 @@ export function getProjects(locale: Locale = 'en'): Project[] {
     status: project.statusZh || project.status,
     summary: project.summaryZh || project.summary,
     highlights: project.highlightsZh.length > 0 ? project.highlightsZh : project.highlights,
+    plate: localizePlate(project.plate, locale),
   }));
 }
 

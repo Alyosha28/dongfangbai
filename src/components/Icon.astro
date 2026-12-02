@@ -1,5 +1,5 @@
 ---
-export type IconName = 'arrow-up-right' | 'arrow-right' | 'arrow-left' | 'arrow-up' | 'arrow-down' | 'copy' | 'check' | 'pause' | 'play' | 'menu' | 'moon' | 'sun' | 'seal' | 'search' | 'close' | 'command' | 'link' | 'corner-down-left' | 'dawn';
+export type IconName = 'arrow-up-right' | 'arrow-right' | 'arrow-left' | 'arrow-up' | 'arrow-down' | 'copy' | 'check' | 'pause' | 'play' | 'menu' | 'moon' | 'sun' | 'seal' | 'search' | 'close' | 'command' | 'link' | 'corner-down-left' | 'dawn' | 'nav-home' | 'nav-projects' | 'nav-papers' | 'nav-thoughts' | 'nav-about';
 
 export interface Props {
   name: IconName;
@@ -110,7 +110,7 @@ const { name, size = 15, class: className, solid = false } = Astro.props;
     {solid ? (
       <>
         <rect class="ui-seal-bg" x="1" y="1" width="22" height="22" rx="3" fill="currentColor" />
-        <rect class="ui-seal-inner" x="2.75" y="2.75" width="18.5" height="18.5" rx="1.75" stroke="var(--seal-ink, #FAF8F4)" stroke-opacity="0.32" stroke-width="0.75" />
+        <rect class="ui-seal-inner" x="2.75" y="2.75" width="18.5" height="18.5" rx="1.25" stroke="var(--seal-ink, #FAF8F4)" stroke-opacity="0.32" stroke-width="0.75" />
         <text class="ui-seal-glyph" x="12" y="16.4" text-anchor="middle" fill="var(--seal-ink, #FAF8F4)" font-family="'Noto Serif SC', 'Songti SC', Georgia, serif" font-size="13" font-weight="700">白</text>
       </>
     ) : (
@@ -119,5 +119,42 @@ const { name, size = 15, class: className, solid = false } = Astro.props;
         <text x="12" y="16.2" text-anchor="middle" fill="var(--text, currentColor)" font-family="'Noto Serif SC', 'Songti SC', Georgia, serif" font-size="12" font-weight="600">白</text>
       </>
     )}
+  </svg>
+)}
+{name === 'nav-home' && (
+  <svg class:list={['ui-icon', 'ui-icon--duotone', className]} width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true">
+    <path class="ui-icon-tone" d="M3 7.25L8 3l5 4.25V13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7.25Z" />
+    <path d="M2.25 7.75L8 2.75l5.75 5M3.5 6.8V13a.75.75 0 0 0 .75.75h7.5a.75.75 0 0 0 .75-.75V6.8M6.5 13.75V9.75h3v4" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>
+)}
+{name === 'nav-projects' && (
+  <svg class:list={['ui-icon', 'ui-icon--duotone', className]} width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true">
+    <rect class="ui-icon-tone" x="2.25" y="2.25" width="4.75" height="4.75" rx="1.2" />
+    <rect class="ui-icon-tone" x="9" y="9" width="4.75" height="4.75" rx="1.2" />
+    <rect x="2.25" y="2.25" width="4.75" height="4.75" rx="1.2" stroke="currentColor" stroke-width="1.35" />
+    <rect x="9" y="2.25" width="4.75" height="4.75" rx="1.2" stroke="currentColor" stroke-width="1.35" />
+    <rect x="2.25" y="9" width="4.75" height="4.75" rx="1.2" stroke="currentColor" stroke-width="1.35" />
+    <rect x="9" y="9" width="4.75" height="4.75" rx="1.2" stroke="currentColor" stroke-width="1.35" />
+  </svg>
+)}
+{name === 'nav-papers' && (
+  <svg class:list={['ui-icon', 'ui-icon--duotone', className]} width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true">
+    <path class="ui-icon-tone" d="M3.25 2.75a1 1 0 0 1 1-1h5.25L12.75 5v8.25a1 1 0 0 1-1 1h-7.5a1 1 0 0 1-1-1v-10.5Z" />
+    <path d="M9.25 1.75v3.5h3.5M4.25 1.75h5.1l3.4 3.4v8.1a1 1 0 0 1-1 1h-7.5a1 1 0 0 1-1-1v-10.5a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M5.5 8.25h5M5.5 11h3.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+  </svg>
+)}
+{name === 'nav-thoughts' && (
+  <svg class:list={['ui-icon', 'ui-icon--duotone', className]} width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true">
+    <path class="ui-icon-tone" d="M2.5 3.5c1.8-.6 3.7-.3 5.5.8 1.8-1.1 3.7-1.4 5.5-.8v9c-1.8-.6-3.7-.3-5.5.8-1.8-1.1-3.7-1.4-5.5-.8v-9Z" />
+    <path d="M8 4.3v9M2.5 3.5c1.8-.6 3.7-.3 5.5.8 1.8-1.1 3.7-1.4 5.5-.8v9c-1.8-.6-3.7-.3-5.5.8-1.8-1.1-3.7-1.4-5.5-.8v-9Z" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>
+)}
+{name === 'nav-about' && (
+  <svg class:list={['ui-icon', 'ui-icon--duotone', className]} width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true">
+    <circle class="ui-icon-tone" cx="8" cy="5.25" r="2.75" />
+    <path class="ui-icon-tone" d="M3 13.75c.5-2.6 2.5-4 5-4s4.5 1.4 5 4H3Z" />
+    <circle cx="8" cy="5.25" r="2.75" stroke="currentColor" stroke-width="1.35" />
+    <path d="M3 13.75c.5-2.6 2.5-4 5-4s4.5 1.4 5 4" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
   </svg>
 )}

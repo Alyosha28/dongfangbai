@@ -14,6 +14,8 @@ export async function getStaticPaths() {
       entry,
       prev: thoughts[idx + 1] ?? null,
       next: thoughts[idx - 1] ?? null,
+      loopPrev: thoughts.length > 2 ? thoughts[(idx + 1) % thoughts.length] : (thoughts[idx + 1] ?? null),
+      loopNext: thoughts.length > 2 ? thoughts[(idx - 1 + thoughts.length) % thoughts.length] : (thoughts[idx - 1] ?? null),
     },
   }));
 }
@@ -22,8 +24,10 @@ interface Props {
   entry: CollectionEntry<'thoughts'>;
   prev: CollectionEntry<'thoughts'> | null;
   next: CollectionEntry<'thoughts'> | null;
+  loopPrev?: CollectionEntry<'thoughts'> | null;
+  loopNext?: CollectionEntry<'thoughts'> | null;
 }
 
-const { entry, prev, next } = Astro.props;
+const { entry, prev, next, loopPrev = prev, loopNext = next } = Astro.props;
 ---
-<ThoughtDetailView entry={entry} prev={prev} next={next} locale="en" />
+<ThoughtDetailView entry={entry} prev={prev} next={next} loopPrev={loopPrev} loopNext={loopNext} locale="en" />

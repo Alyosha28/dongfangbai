@@ -142,6 +142,22 @@ export interface UiStrings {
     hintOpen: string;
     hintClose: string;
   };
+  toast: {
+    regionAria: string;
+    dismissAria: string;
+    undo: string;
+    inkPrefix: string;
+    inkRevertedPrefix: string;
+    copyCode: string;
+    codeCopied: string;
+  };
+  mobileDock: {
+    tabBarAria: string;
+    readerBarAria: string;
+    previousPrefix: string;
+    nextPrefix: string;
+    expandAria: string;
+  };
 }
 
 const EN_UI: UiStrings = {
@@ -263,6 +279,22 @@ const EN_UI: UiStrings = {
     hintOpen: 'Open',
     hintClose: 'Close',
   },
+  toast: {
+    regionAria: 'Status feedback',
+    dismissAria: 'Dismiss notice',
+    undo: 'Undo',
+    inkPrefix: 'Ink: ',
+    inkRevertedPrefix: 'Restored ',
+    copyCode: 'Copy',
+    codeCopied: 'Code copied',
+  },
+  mobileDock: {
+    tabBarAria: 'Primary navigation',
+    readerBarAria: 'Adjacent essays',
+    previousPrefix: 'Previous: ',
+    nextPrefix: 'Next: ',
+    expandAria: 'Expand navigation bar',
+  },
 };
 
 const ZH_UI: UiStrings = {
@@ -379,6 +411,22 @@ const ZH_UI: UiStrings = {
     hintNavigate: '移动',
     hintOpen: '打开',
     hintClose: '关闭',
+  },
+  toast: {
+    regionAria: '操作反馈',
+    dismissAria: '关闭提示',
+    undo: '撤销',
+    inkPrefix: '印色：',
+    inkRevertedPrefix: '已恢复 ',
+    copyCode: '复制',
+    codeCopied: '代码已复制',
+  },
+  mobileDock: {
+    tabBarAria: '底部主导航',
+    readerBarAria: '相邻随笔',
+    previousPrefix: '上一篇：',
+    nextPrefix: '下一篇：',
+    expandAria: '展开导航栏',
   },
 };
 
